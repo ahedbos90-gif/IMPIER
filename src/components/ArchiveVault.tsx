@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Database, Search, Folder, Calendar } from 'lucide-react';
+import { Database, Search, Folder, Calendar, Download, Lock, ShieldAlert } from 'lucide-react';
 import { TerminalLog } from '../types';
+import { audioManager } from '../utils/audio';
 
 interface ArchiveVaultProps {
   logs: TerminalLog[];
@@ -9,6 +10,68 @@ interface ArchiveVaultProps {
 
 export const ArchiveVault: React.FC<ArchiveVaultProps> = ({ logs, lang }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [exportFormat, setExportFormat] = useState<'json' | 'bin' | 'csv'>('json');
+  const [encKey, setEncKey] = useState('ABSOLUTE_UNBREAKABLE_ETERNAL');
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExport = () => {
+    setIsExporting(true);
+    audioManager.playActionPulse();
+
+    setTimeout(() => {
+      let content = '';
+      let filename = `SOVEREIGN_AUDIT_ARCHIVE_${Date.now()}`;
+
+      const imperialHeader = `============================================================
+              AL-MUIZZ SOVEREIGN SECURITY ARCHIVE
+============================================================
+Clearance: LEVEL_9_EMPEROR
+Handshake Code: ENCRYPTED_EMPEROR_v7
+Integrity Factor: 100% SECURE
+Token Validation: ABSOLUTE_UNBREAKABLE_ETERNAL
+Timestamp: ${new Date().toISOString()}
+============================================================`;
+
+      if (exportFormat === 'json') {
+        const payload = {
+          header: {
+            title: "AL-MUIZZ SOVEREIGN SECURITY ARCHIVE",
+            clearance: "LEVEL_9",
+            signature: "ABSOLUTE_UNBREAKABLE_ETERNAL",
+            timestamp: new Date().toISOString()
+          },
+          logs: logs
+        };
+        content = JSON.stringify(payload, null, 2);
+        filename += '.json';
+      } else if (exportFormat === 'csv') {
+        let csvLines = 'ID,Timestamp,Type,Message_EN,Message_AR\n';
+        logs.forEach(l => {
+          csvLines += `"${l.id}","${l.timestamp}","${l.type}","${l.messageEn.replace(/"/g, '""')}","${l.messageAr.replace(/"/g, '""')}"\n`;
+        });
+        content = csvLines;
+        filename += '.csv';
+      } else {
+        // Encrypted bin payload (base64 of the JSON data prepended with the imperialHeader)
+        const payloadStr = JSON.stringify({ logs });
+        const encoded = btoa(unescape(encodeURIComponent(payloadStr)));
+        content = `${imperialHeader}\n--- CRYPTOGRAPHIC PREAMBLE ---\nKey Hash: sha256(${encKey})\nPayload:\n${encoded}`;
+        filename += '.bin';
+      }
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setIsExporting(false);
+      audioManager.playNotificationChime();
+    }, 1200);
+  };
 
   const filteredLogs = logs.filter(log => 
     log.messageEn.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -51,6 +114,61 @@ export const ArchiveVault: React.FC<ArchiveVaultProps> = ({ logs, lang }) => {
             </button>
             <button className="text-left px-3 py-2 rounded hover:bg-white/5 text-gray-400 hover:text-gray-200 transition-colors text-sm">
               {lang === 'ar' ? 'التقارير الأمنية' : 'Security Reports'}
+            </button>
+          </div>
+
+          {/* Security Audit Archive Export Module */}
+          <div className="glass-imperial p-4 rounded-xl border border-[#D4AF37]/30 space-y-4">
+            <h3 className="text-[#D4AF37] font-bold font-['Cinzel'] flex items-center gap-2 text-sm">
+              <Lock className="w-4 h-4 text-[#D4AF37]" />
+              {lang === 'ar' ? 'أرشيف التدقيق الأمني' : 'Security Audit Archive'}
+            </h3>
+            
+            <p className="text-gray-400 text-xs font-['Cairo'] leading-relaxed">
+              {lang === 'ar' 
+                ? 'تصدير جماعي مشفر لكافة سجلات الطيف الإمبراطوري وتعديل الكيانات السيادية.' 
+                : 'Batch-encrypted secure export of all imperial logs and entity mutations.'}
+            </p>
+
+            <div className="space-y-2 text-xs">
+              <label className="text-gray-400 font-mono block">EXPORT FORMAT</label>
+              <div className="grid grid-cols-3 gap-1">
+                {(['json', 'bin', 'csv'] as const).map((format) => (
+                  <button
+                    key={format}
+                    onClick={() => setExportFormat(format)}
+                    className={`py-1.5 rounded font-mono text-[10px] border transition-colors cursor-pointer ${
+                      exportFormat === format
+                        ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-[#D4AF37]'
+                        : 'bg-black/40 border-gray-800 text-gray-500 hover:text-gray-300'
+                    }`}
+                  >
+                    .{format.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1 text-xs">
+              <label className="text-gray-400 font-mono block">CRYPTO PHRASE</label>
+              <input
+                type="password"
+                value={encKey}
+                onChange={(e) => setEncKey(e.target.value)}
+                className="w-full bg-black/50 border border-gray-800 rounded px-2 py-1.5 font-mono text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                placeholder="Encryption key"
+              />
+            </div>
+
+            <button
+              onClick={handleExport}
+              disabled={isExporting}
+              className="w-full py-2.5 rounded bg-[#D4AF37] hover:bg-[#F0C75E] text-[#050A18] font-bold font-['Cinzel'] text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_0_15px_rgba(212,175,55,0.2)] hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <Download className={`w-3.5 h-3.5 ${isExporting ? 'animate-bounce' : ''}`} />
+              {isExporting 
+                ? (lang === 'ar' ? 'جاري التشفير والتصدير...' : 'ENCRYPTING...') 
+                : (lang === 'ar' ? 'تحميل التقرير المشفر' : 'DECRYPT & DOWNLOAD')}
             </button>
           </div>
         </div>

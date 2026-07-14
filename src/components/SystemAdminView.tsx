@@ -5,6 +5,9 @@ import {
   ShieldCheck, RefreshCw, Save, Play, Plus, Search, HelpCircle, Sparkles, UserCheck
 } from 'lucide-react';
 import { audioManager } from '../utils/audio';
+import { PollinationsGallery } from './PollinationsGallery';
+import { JCodeTerminal } from './JCodeTerminal';
+import { MeshLLMMoAConsole } from './MeshLLMMoAConsole';
 
 interface SystemAdminViewProps {
   lang: 'ar' | 'en';
@@ -176,24 +179,23 @@ export const SystemAdminView: React.FC<SystemAdminViewProps> = ({ lang, activeSu
       case 'media-gen':
         return (
           <div className="space-y-6">
-            <div className="glass-imperial p-6 rounded-2xl border border-[#D4AF37]/30">
-              <h3 className="text-[#D4AF37] font-bold text-lg mb-4 flex items-center gap-2 font-['Cinzel']">
-                <ImageIcon className="w-5 h-5" /> MEDIA FORGE
-              </h3>
-              <div className="flex gap-2">
-                <input 
-                  type="text" 
-                  placeholder={lang === 'ar' ? "أدخل وصف الصورة..." : "Enter image prompt..."} 
-                  className="flex-1 bg-[#050A18] border border-[#22D3EE]/30 rounded-xl px-4 py-3 text-sm text-[#22D3EE] focus:outline-none focus:border-[#D4AF37]" 
-                />
-                <button 
-                  onClick={() => audioManager.playActionPulse()}
-                  className="bg-[#D4AF37] text-[#050A18] px-6 py-3 rounded-xl font-bold font-['Cinzel'] hover:bg-[#F0C75E] cursor-pointer"
-                >
-                  {lang === 'ar' ? 'توليد' : 'GENERATE'}
-                </button>
-              </div>
-            </div>
+            <PollinationsGallery lang={lang} />
+          </div>
+        );
+
+      case 'jcode':
+      case 'jcode-terminal':
+        return (
+          <div className="space-y-6">
+            <JCodeTerminal lang={lang} />
+          </div>
+        );
+
+      case 'mesh':
+      case 'mesh-llm':
+        return (
+          <div className="space-y-6">
+            <MeshLLMMoAConsole lang={lang} />
           </div>
         );
 

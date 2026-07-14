@@ -471,7 +471,7 @@ export default function App() {
         {currentModule === 'overview' && (
           <StrategicOverview lang={lang} />
         )}
-        {['upload', 'media-gen', 'youtube', 'tasks', 'mcp', 'ai-tools', 'obsidian', 'admin', 'backgrounds', 'skills', 'auth'].includes(currentModule) && (
+        {['upload', 'media-gen', 'youtube', 'tasks', 'mcp', 'ai-tools', 'obsidian', 'admin', 'backgrounds', 'skills', 'auth', 'jcode', 'jcode-terminal', 'mesh', 'mesh-llm'].includes(currentModule) && (
           <SystemAdminView lang={lang} activeSubModule={currentModule} />
         )}
       </main>

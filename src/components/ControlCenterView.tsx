@@ -5,6 +5,7 @@ import { INITIAL_SERVICES } from '../data/imperialData';
 import { CommandProtocol } from './CommandProtocol';
 import { SystemDiagnostics } from './SystemDiagnostics';
 import { ImperialResourceForecast } from './ImperialResourceForecast';
+import { GrafanaDashboard } from './GrafanaDashboard';
 
 interface ControlCenterProps {
   lang: 'ar' | 'en';
@@ -62,6 +63,15 @@ export const ControlCenterView: React.FC<ControlCenterProps> = ({ lang }) => {
 
       {/* Imperial Resource Forecast Submodule */}
       <ImperialResourceForecast lang={lang} />
+
+      {/* Grafana Live Performance Dashboards Module */}
+      <div className="glass-imperial p-6 rounded-2xl border border-purple-500/30 space-y-4">
+        <h3 className="font-['Cinzel'] font-bold text-purple-400 text-base flex items-center gap-2">
+          <Activity className="w-5 h-5 text-purple-400" />
+          {lang === 'ar' ? 'لوحة مراقبة الأداء المباشر (Grafana)' : 'Grafana Live Performance Dashboards'}
+        </h3>
+        <GrafanaDashboard lang={lang} />
+      </div>
 
       {/* Services Grid */}
       <div className="glass-imperial p-6 rounded-2xl border border-[#D4AF37]/30 space-y-4">

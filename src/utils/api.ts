@@ -8,7 +8,8 @@ export function getImperialHeaders(extraHeaders: Record<string, string> = {}) {
   const token = localStorage.getItem('imperial_loyalty_token') || LOYALTY_TOKEN;
   return {
     'Content-Type': 'application/json',
-    'X-Loyalty-Token': token,
+    'X-Loyalty-Token': token === LOYALTY_TOKEN ? LOYALTY_TOKEN : token,
+    'X-Security-Handshake': 'ENCRYPTED_EMPEROR_v7',
     ...extraHeaders,
   };
 }
