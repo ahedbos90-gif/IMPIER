@@ -39,6 +39,9 @@ import { SovereignVoiceAssistant } from './components/SovereignVoiceAssistant';
 import { audioManager } from './utils/audio';
 
 export default function App() {
+  const [loyaltyToken, setLoyaltyToken] = useState(() => {
+    return localStorage.getItem('imperial_loyalty_token') || 'ABSOLUTE_UNBREAKABLE_ETERNAL';
+  });
   const [showBootSequence, setShowBootSequence] = useState(true);
   const [currentModule, setCurrentModule] = useState<ModuleId>('entrance');
   
@@ -214,6 +217,81 @@ export default function App() {
 
   if (showBootSequence) {
     return <BootSequence onComplete={() => { setShowBootSequence(false); audioManager.updateAmbience('entrance'); }} lang={lang} />;
+  }
+
+  // Unified Security Auth Check
+  const isAuthorized = loyaltyToken === 'ABSOLUTE_UNBREAKABLE_ETERNAL';
+
+  if (!isAuthorized) {
+    return (
+      <div className={`min-h-screen bg-[#050A18] text-gray-100 flex flex-col items-center justify-center font-sans selection:bg-[#D4AF37]/30 selection:text-[#D4AF37] relative overflow-hidden bg-noise ${lang === 'ar' ? 'rtl' : 'ltr'}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <div className="crt-scanline"></div>
+        <div className="absolute inset-0 bg-cyber-grid pointer-events-none opacity-40 z-0"></div>
+        <div className="absolute inset-0 bg-arabesque opacity-10 pointer-events-none z-0"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-500/10 blur-[120px] rounded-full pointer-events-none z-0"></div>
+
+        <div className="relative z-10 max-w-md w-full mx-4 p-8 rounded-3xl glass-imperial border-2 border-red-500/40 shadow-[0_0_50px_rgba(239,68,68,0.25)] text-center space-y-6">
+          <div className="w-20 h-20 rounded-full bg-red-500/10 border-2 border-red-500 mx-auto flex items-center justify-center text-red-500 animate-pulse shadow-[0_0_20px_rgba(239,68,68,0.4)]">
+            <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+          </div>
+
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-[10px] font-mono tracking-widest uppercase">
+              SECURITY ACCESS RESTRICTED
+            </div>
+            <h1 className="text-2xl font-['Cinzel'] font-bold text-white">
+              {lang === 'ar' ? 'حظر الاتصال الإمبراطوري' : 'Imperial Access Restricted'}
+            </h1>
+            <p className="text-xs text-gray-400 font-['Cairo']">
+              {lang === 'ar'
+                ? 'خطأ 401: رمز الولاء غير مصرح به أو تم إلغاؤه! يرجى تقديم رمز الولاء الصحيح لفك تشفير البوابات والخدمات الـ 42.'
+                : 'Error 401: Unauthorized Loyalty Token key. Please provide the required token code to establish secure handshake with Odysseus API.'}
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <div className="space-y-2 text-left">
+              <label className="text-[10px] text-[#D4AF37] font-mono block uppercase text-center">
+                {lang === 'ar' ? 'أدخل الرمز الصالح (X-Loyalty-Token)' : 'Enter Valid X-Loyalty-Token'}
+              </label>
+              <input
+                type="password"
+                placeholder="Token key..."
+                id="unauthorized-token-input"
+                className="w-full bg-black/80 border border-red-500/40 rounded-xl px-4 py-3 text-sm font-mono text-red-400 focus:outline-none focus:border-[#D4AF37] transition-all text-center"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    const val = (e.target as HTMLInputElement).value;
+                    localStorage.setItem('imperial_loyalty_token', val);
+                    window.location.reload();
+                  }
+                }}
+              />
+            </div>
+
+            <button
+              onClick={() => {
+                const el = document.getElementById('unauthorized-token-input') as HTMLInputElement;
+                if (el) {
+                  localStorage.setItem('imperial_loyalty_token', el.value);
+                  window.location.reload();
+                }
+              }}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 via-[#D4AF37] to-red-600 text-white font-bold text-xs font-['Cinzel'] tracking-wider shadow-[0_4px_15px_rgba(212,175,55,0.2)] hover:scale-[1.01] transition-transform"
+            >
+              {lang === 'ar' ? 'تفعيل مصفوفة السيادة' : 'AUTHORIZE ACCESS'}
+            </button>
+          </div>
+
+          <div className="pt-4 border-t border-red-500/10 text-[10px] font-mono text-gray-500 flex justify-between">
+            <span>ODYSSEUS API HANDSHAKE</span>
+            <span className="text-red-500 animate-pulse">401 UNAUTHORIZED</span>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

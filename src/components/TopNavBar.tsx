@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ModuleId } from '../types';
-import { Crown, Shield, Globe, Cpu, Database, DollarSign, Activity, Settings, UserCheck, Bell, Search, Mic, MicOff, Radio, Sparkles, Zap } from 'lucide-react';
+import { Crown, Shield, Globe, Cpu, Database, DollarSign, Activity, Settings, UserCheck, Bell, Search, Mic, MicOff, Radio, Sparkles, Zap, Lock, Unlock, Key } from 'lucide-react';
 import { audioManager } from '../utils/audio';
 
 interface TopNavBarProps {
@@ -25,6 +25,20 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
   const [voiceTranscript, setVoiceTranscript] = useState<string>('');
   const [voiceFeedback, setVoiceFeedback] = useState<string | null>(null);
   const [sovereignEnergy, setSovereignEnergy] = useState<number>(94);
+
+  const [loyaltyToken, setLoyaltyToken] = useState(() => {
+    return localStorage.getItem('imperial_loyalty_token') || 'ABSOLUTE_UNBREAKABLE_ETERNAL';
+  });
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [tempToken, setTempToken] = useState(loyaltyToken);
+
+  const handleSaveToken = () => {
+    localStorage.setItem('imperial_loyalty_token', tempToken);
+    setLoyaltyToken(tempToken);
+    setShowAuthModal(false);
+    audioManager.playNotificationChime();
+    window.location.reload();
+  };
 
   const navRef = useRef<HTMLElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -295,6 +309,30 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
 
       {/* Right Controls: Voice Assistant, Time, Sovereign Access, Language */}
       <div className="flex items-center gap-3">
+        {/* Unified Auth Loyalty Token status */}
+        <button
+          onClick={() => { setShowAuthModal(true); setTempToken(loyaltyToken); audioManager.playActionPulse(); }}
+          className={`p-2 rounded-xl transition-all flex items-center gap-1.5 relative overflow-hidden glass-imperial imperial-corners border text-xs font-mono font-semibold ${
+            loyaltyToken === 'ABSOLUTE_UNBREAKABLE_ETERNAL'
+              ? 'border-emerald-500/50 text-emerald-400 hover:border-emerald-500'
+              : 'border-red-500/50 text-red-400 hover:border-red-500 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.4)]'
+          }`}
+          title="Imperial Loyalty Token / رمز الولاء الإمبراطوري"
+        >
+          <div className="absolute inset-0 bg-noise opacity-10"></div>
+          {loyaltyToken === 'ABSOLUTE_UNBREAKABLE_ETERNAL' ? (
+            <>
+              <Unlock className="w-3.5 h-3.5 relative z-10" />
+              <span className="hidden lg:inline relative z-10 text-[9px]">SECURE</span>
+            </>
+          ) : (
+            <>
+              <Lock className="w-3.5 h-3.5 relative z-10" />
+              <span className="hidden lg:inline relative z-10 text-[9px] animate-pulse">UNSECURED</span>
+            </>
+          )}
+        </button>
+
         {/* Voice Command Button */}
         <button
           onClick={toggleVoiceListening}
@@ -392,6 +430,77 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
             >
               {lang === 'ar' ? 'إنهاء الاستماع' : 'DISMISS LISTENER'}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Unified Auth Configuration Modal */}
+      {showAuthModal && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
+          <div className="relative max-w-md w-full glass-imperial p-6 md:p-8 rounded-3xl border-2 border-[#D4AF37]/50 shadow-[0_0_50px_rgba(212,175,55,0.3)] text-left space-y-6">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center gap-2.5">
+                <Key className="w-5 h-5 text-[#D4AF37] animate-pulse" />
+                <h2 className="text-lg font-['Cinzel'] font-bold text-white tracking-wide">
+                  {lang === 'ar' ? 'بوابة التحقق الإمبراطورية' : 'Sovereign Auth Lock'}
+                </h2>
+              </div>
+              <button
+                onClick={() => setShowAuthModal(false)}
+                className="text-gray-400 hover:text-white transition-colors text-sm font-mono"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <p className="text-xs text-gray-300 font-['Cairo'] leading-relaxed">
+                {lang === 'ar'
+                  ? 'يجب توفير مفتاح الولاء الإمبراطوري للوصول الكامل إلى بوابات Odysseus و JCode Terminal. بدون هذا الرمز، سيتم حظر جميع واجهات برمجة التطبيقات لأسباب أمنية.'
+                  : 'You must provide the Imperial Loyalty Token to unlock full system capabilities. Without this valid token, all API calls are strictly restricted and fallback systems will be engaged.'}
+              </p>
+
+              <div className="space-y-2">
+                <label className="text-[10px] text-[#22D3EE] font-mono tracking-wider block uppercase">
+                  {lang === 'ar' ? 'رمز الولاء الحالي (X-Loyalty-Token)' : 'Loyalty Token Key'}
+                </label>
+                <div className="relative">
+                  <input
+                    type="password"
+                    value={tempToken}
+                    onChange={(e) => setTempToken(e.target.value)}
+                    placeholder="Enter Token..."
+                    className="w-full bg-black/60 border border-[#D4AF37]/40 rounded-xl px-4 py-3 text-xs font-mono text-[#D4AF37] focus:outline-none focus:border-[#22D3EE] transition-all"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-black/50 p-3 rounded-xl border border-white/5 space-y-1">
+                <div className="flex justify-between text-[10px] font-mono">
+                  <span className="text-gray-400">Required Key:</span>
+                  <span className="text-[#D4AF37] font-bold select-all">ABSOLUTE_UNBREAKABLE_ETERNAL</span>
+                </div>
+                <div className="flex justify-between text-[10px] font-mono">
+                  <span className="text-gray-400">System Gateway:</span>
+                  <span className="text-emerald-400">Active (Port 7000)</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setTempToken('ABSOLUTE_UNBREAKABLE_ETERNAL')}
+                className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white font-semibold text-xs transition-colors border border-white/10"
+              >
+                {lang === 'ar' ? 'ملء تلقائي' : 'AUTO-FILL'}
+              </button>
+              <button
+                onClick={handleSaveToken}
+                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#FFD700] to-[#D4AF37] text-[#050A18] font-bold text-xs font-['Cinzel'] shadow-lg hover:scale-[1.02] transition-all"
+              >
+                {lang === 'ar' ? 'تطبيق وحفظ' : 'SAVE & APPLY'}
+              </button>
+            </div>
           </div>
         </div>
       )}
